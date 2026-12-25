@@ -8,14 +8,14 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v7.0.1
       - run: |
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - name: Собрать APK и проверить подпись
         run: |
           ./build.sh
@@ -32,9 +32,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo chown "$USER" /dev/kvm
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
           image="system-images;android-35;google_apis;x86_64"
-          sdkmanager "emulator" "$image"
-          echo no | avdmanager create avd --name pairs --package "$image"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "emulator" "$image"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name pairs --package "$image"
           "$ANDROID_HOME/emulator/emulator" -avd pairs -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill || true' EXIT
           timeout 240 adb wait-for-device
