@@ -1,17 +1,12 @@
-# пары. · виджет БРУ
+# пары. · Расписание БРУ для Android
 
-[Скачать APK для Android 8+](https://github.com/SeveringBaton12/rasp-widget/releases/latest/download/pairs-widget.apk) · [Все выпуски](https://github.com/SeveringBaton12/rasp-widget/releases) · [Сайт расписания](https://severingbaton12.github.io/rasp/)
+[Скачать приложение](https://github.com/SeveringBaton12/rasp-widget/releases/download/v2.0.0/pairs-app.apk) · [Все выпуски](https://github.com/SeveringBaton12/rasp-widget/releases)
 
-Виджет показывает текущую или ближайшую пару, время и аудиторию. Можно добавить несколько виджетов и выбрать отдельную группу и подгруппу для каждого. Нажатие открывает расписание в браузере.
+Откройте «пары.» из списка приложений. Внутри работает [сайт расписания](https://severingbaton12.github.io/rasp/) в Android WebView. Для первой загрузки нужен интернет и актуальный Android System WebView. Избранное и локальные данные приложения хранятся отдельно от браузера. Интерфейс обновляется вместе с сайтом.
 
-## Установка
+Установите APK на Android 8 или новее. Выпуск 1.0.0 можно обновить без удаления. Виджет входит в приложение. Добавьте его через меню рабочего стола и выберите группу и подгруппу. Цвета виджета зависят от системной темы. Нажатие открывает группу внутри приложения. Интервал обновления около 30 минут.
 
-1. Скачайте `pairs-widget.apk` из GitHub Releases. Если прежде устанавливали тестовый `pairs-debug.apk`, удалите его. Подпись выпуска отличается.
-2. Откройте APK на телефоне. Если Android запросит разрешение на установку из этого источника, его можно отключить после установки.
-3. На рабочем столе удерживайте свободное место, откройте «Виджеты» и выберите «пары. · БРУ». Отдельной иконки в списке приложений нет.
-4. Введите название группы, нажмите «Найти группу», выберите подгруппу и добавьте виджет.
-
-Android запрашивает обновление раз в 30 минут. Интервал может увеличиться из-за экономии заряда. Без подключения виджет показывает сохранённое расписание с отметкой «офлайн». Расписание неофициальное. [Источник БРУ](https://rasp.bru.by/).
+[Главное окно](src/Main.java) показывает сайт, открывает внешние ссылки, передаёт расписание в меню «Поделиться» и сохраняет календарь через системный диалог. Действует статистика сайта. Проверка APK охватывает код оболочки и виджета. [Веб-интерфейс](https://github.com/SeveringBaton12/rasp) загружается отдельно.
 
 ## Что можно проверить
 
@@ -26,7 +21,7 @@ Android запрашивает обновление раз в 30 минут. И�
 
 ```sh
 sha256sum -c SHA256SUMS
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs pairs-widget.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs pairs-app.apk
 ```
 
 Отпечаток SHA-256 сертификата выпуска
@@ -42,9 +37,9 @@ f8afc6e8f0f0b189a3db2da911420ba8b99a568cb8fcfa69c61fcd15cef78832
 ```sh
 git clone https://github.com/SeveringBaton12/rasp-widget.git
 cd rasp-widget
-git checkout v1.0.0
-curl -fLO https://github.com/SeveringBaton12/rasp-widget/releases/download/v1.0.0/pairs-widget.apk
-curl -fLO https://github.com/SeveringBaton12/rasp-widget/releases/download/v1.0.0/SHA256SUMS
+git checkout v2.0.0
+curl -fLO https://github.com/SeveringBaton12/rasp-widget/releases/download/v2.0.0/pairs-app.apk
+curl -fLO https://github.com/SeveringBaton12/rasp-widget/releases/download/v2.0.0/SHA256SUMS
 sha256sum -c SHA256SUMS
 ./build.sh
 python3 verify.py

@@ -17,7 +17,7 @@ def contents(path):
 
 if __name__ == "__main__":
     local = contents("pairs-debug.apk")
-    release = contents(sys.argv[1] if len(sys.argv) > 1 else "pairs-widget.apk")
+    release = contents(sys.argv[1] if len(sys.argv) > 1 else "pairs-app.apk")
     different = [name for name in local.keys() | release.keys() if local.get(name) != release.get(name)]
     if different:
         raise SystemExit("Различаются файлы: " + ", ".join(sorted(different)))
