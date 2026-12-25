@@ -49,8 +49,7 @@ jobs:
             adb shell am start -W -n by.bru.pairs.unofficial/.Main
             sleep 9
             adb exec-out screencap -p > screen.png
-            adb shell uiautomator dump /sdcard/main.xml
-            adb exec-out cat /sdcard/main.xml | grep -i "Расписание занятий"
+            adb logcat -d -s Pairs:I | grep "Catalog ready"
             adb shell dumpsys activity activities | grep -iE 'resumedActivity.*by.bru.pairs.unofficial/.Main'
             adb shell cmd uimode night yes
             sleep 2

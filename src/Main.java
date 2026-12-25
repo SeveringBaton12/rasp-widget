@@ -45,6 +45,12 @@ public class Main extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setUserAgentString(settings.getUserAgentString() + " PairsAndroid/2");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onReceivedTitle(WebView w, String title) {
+                if ("Все расписания · пары. БРУ".equals(title))
+                    android.util.Log.i("Pairs", "Catalog ready");
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest req) {
                 if (!req.isForMainFrame()) return true;
@@ -59,7 +65,7 @@ public class Main extends Activity {
             }
             @Override public void onPageFinished(WebView w, String url) {
                 if (!internal(Uri.parse(url))) return;
-                w.evaluateJavascript("document.querySelectorAll('#install,#widget').forEach(b=>b.hidden=true);" +
+                w.evaluateJavascript("var css=document.createElement('style');css.textContent='#install,#widget{display:none!important}';document.head.append(css);" +
                     "if(!navigator.share)navigator.share=({url})=>{location.href='pairs-share:'+encodeURIComponent(url);return Promise.resolve()}",null);
             }
             @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
