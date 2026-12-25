@@ -41,10 +41,16 @@ jobs:
           emulator-boot-timeout: 150
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader -no-metrics
           script: |
+            python3 tests/proxy.py > /tmp/relay.log 2>&1 &
+            adb reverse tcp:19191 tcp:19191
+            adb shell settings put global http_proxy 127.0.0.1:19191
+            sleep 2
             adb install "${WIDGET_APK:-pairs-debug.apk}"
             adb shell am start -W -n by.bru.pairs.unofficial/.Main
-            sleep 5
+            sleep 9
             adb exec-out screencap -p > screen.png
+            adb shell uiautomator dump /sdcard/main.xml
+            adb exec-out cat /sdcard/main.xml | grep -i "Расписание занятий"
             adb shell dumpsys activity activities | grep -iE 'resumedActivity.*by.bru.pairs.unofficial/.Main'
             adb shell cmd uimode night yes
             sleep 2
