@@ -1,0 +1,6 @@
+<resources>
+    <color name="card">#FFF8F3</color>
+    <color name="accent">#AA4720</color>
+    <color name="subject">#292C29</color>
+    <color name="info">#535851</color>
+</resources>

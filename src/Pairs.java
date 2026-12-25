@@ -69,7 +69,7 @@ public class Pairs extends AppWidgetProvider {
         view.setTextViewText(R.id.title, "пары.   " + group + (offline ? "   ·   офлайн" : ""));
         view.setTextViewText(R.id.subject, subject);
         view.setTextViewText(R.id.info, info);
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE + "#/" + path));
+        Intent open = new Intent(c, Main.class).putExtra("group", group);
         view.setOnClickPendingIntent(R.id.card, PendingIntent.getActivity(c,id,open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         AppWidgetManager.getInstance(c).updateAppWidget(id,view);

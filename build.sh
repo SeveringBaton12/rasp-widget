@@ -17,7 +17,7 @@ case "${1:-debug}" in
   release)
     key="${WIDGET_KEYSTORE:?Set WIDGET_KEYSTORE}"
     pass="file:${WIDGET_PASSWORD_FILE:?Set WIDGET_PASSWORD_FILE}"
-    file=pairs-widget.apk
+    file=pairs-app.apk
     ;;
   debug)
     key="${XDG_DATA_HOME:-$HOME/.local/share}/rasp-widget/debug.keystore"

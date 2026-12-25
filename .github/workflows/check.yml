@@ -19,14 +19,14 @@ jobs:
           ./build.sh
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging pairs-debug.apk | grep "provides-component:'app-widget'"
       - name: Сверить файлы с опубликованным APK
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'android-widget'
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --pattern pairs-widget.apk --pattern SHA256SUMS
+          gh release download --pattern pairs-app.apk --pattern SHA256SUMS
           sha256sum -c SHA256SUMS
           python3 verify.py
-          echo "WIDGET_APK=pairs-widget.apk" >> "$GITHUB_ENV"
+          echo "WIDGET_APK=pairs-app.apk" >> "$GITHUB_ENV"
       - name: Подготовить KVM на сервере GitHub
         run: |
           sudo chown "$USER" /dev/kvm
@@ -42,8 +42,20 @@ jobs:
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader -no-metrics
           script: |
             adb install "${WIDGET_APK:-pairs-debug.apk}"
+            adb shell am start -W -n by.bru.pairs.unofficial/.Main
+            sleep 5
+            adb exec-out screencap -p > screen.png
+            adb shell dumpsys activity activities | grep -iE 'resumedActivity.*by.bru.pairs.unofficial/.Main'
+            adb shell cmd uimode night yes
+            sleep 2
+            adb shell cmd uimode night no
             adb shell am start -W -n by.bru.pairs.unofficial/.Setup --ei appWidgetId 1
             sleep 3
             adb shell uiautomator dump /sdcard/window.xml
             adb exec-out cat /sdcard/window.xml > window.xml
             python3 tests/window.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-preview
+          path: screen.png
