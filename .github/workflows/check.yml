@@ -1,0 +1,49 @@
+name: Проверка Android
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Собрать APK и проверить подпись
+        run: |
+          ./build.sh
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging pairs-debug.apk | grep "provides-component:'app-widget'"
+      - name: Сверить файлы с опубликованным APK
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'android-widget'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern pairs-widget.apk --pattern SHA256SUMS
+          sha256sum -c SHA256SUMS
+          python3 verify.py
+          echo "WIDGET_APK=pairs-widget.apk" >> "$GITHUB_ENV"
+      - name: Подготовить KVM на сервере GitHub
+        run: |
+          sudo chown "$USER" /dev/kvm
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Проверить установку и окно настройки в Android
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          emulator-boot-timeout: 150
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader -no-metrics
+          script: |
+            adb install "${WIDGET_APK:-pairs-debug.apk}"
+            adb shell am start -W -n by.bru.pairs.unofficial/.Setup --ei appWidgetId 1
+            sleep 3
+            adb shell uiautomator dump /sdcard/window.xml
+            adb exec-out cat /sdcard/window.xml > window.xml
+            python3 tests/window.py
